@@ -1,7 +1,12 @@
-﻿namespace MYA_Stayholm.Entities
+﻿using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Bson;
+
+namespace MYA_Stayholm.Entities
 {
     public class Category
     {
+        [BsonId]
+        [BsonRepresentation(BsonType.ObjectId)]
         public string CategoryId { get; set; }
         public string CategoryName { get; set; }
         public string CategoryIcon { get; set; }

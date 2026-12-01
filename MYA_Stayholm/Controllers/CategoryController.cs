@@ -4,7 +4,7 @@ namespace MYA_Stayholm.Controllers
 {
     public class CategoryController : Controller
     {
-        public IActionResult Index()
+        public IActionResult CategoryList()
         {
             return View();
         }

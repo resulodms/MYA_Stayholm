@@ -1,33 +1,52 @@
-﻿using MYA_Stayholm.Dtos.ReviewDtos;
+﻿using AutoMapper;
+using Microsoft.Extensions.Options;
+using MongoDB.Driver;
+using MYA_Stayholm.Dtos.ReviewDtos;
+using MYA_Stayholm.Entities;
 using MYA_Stayholm.Services.Abstract;
+using MYA_Stayholm.Settings;
 
 namespace MYA_Stayholm.Services.Concrete
 {
     public class ReviewService : IReviewService
     {
-        public Task CreateReviewAsync(CreateReviewDto createReviewDto)
+        private readonly IMongoCollection<Review> _reviewCollection;
+        private readonly IMapper _mapper;
+
+        public ReviewService(IMapper mapper, IOptions<DatabaseSettings> mongoDbSettings)
         {
-            throw new NotImplementedException();
+            var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
+            var mongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
+            _reviewCollection = mongoDatabase.GetCollection<Review>(mongoDbSettings.Value.ReviewCollectionName);
+            _mapper = mapper;
+        }
+        public async Task CreateReviewAsync(CreateReviewDto createReviewDto)
+        {
+            var value = _mapper.Map<Review>(createReviewDto);
+            await _reviewCollection.InsertOneAsync(value);
         }
 
-        public Task DeleteReviewAsync(string id)
+        public async Task DeleteReviewAsync(string id)
         {
-            throw new NotImplementedException();
+            await _reviewCollection.DeleteOneAsync(x=>x.ReviewId==id);
         }
 
-        public Task<List<ResultReviewDto>> GetAllReviewAsync()
+        public async Task<List<ResultReviewDto>> GetAllReviewAsync()
         {
-            throw new NotImplementedException();
+            var values = await _reviewCollection.Find(x=>true).ToListAsync();
+            return _mapper.Map<List<ResultReviewDto>>(values);
         }
 
-        public Task<GetByIdReviewDto> GetByIdReviewAsync(string id)
+        public async Task<GetByIdReviewDto> GetByIdReviewAsync(string id)
         {
-            throw new NotImplementedException();
+            var value = await _reviewCollection.Find(x=>x.ReviewId==id).FirstOrDefaultAsync();
+            return _mapper.Map<GetByIdReviewDto>(value);
         }
 
-        public Task UpdateReviewAsync(UpdateReviewDto updateReviewDto)
+        public async Task UpdateReviewAsync(UpdateReviewDto updateReviewDto)
         {
-            throw new NotImplementedException();
+            var value = _mapper.Map<Review>(updateReviewDto);
+            await _reviewCollection.ReplaceOneAsync(x=>x.ReviewId==updateReviewDto.ReviewId, value);
         }
     }
 }

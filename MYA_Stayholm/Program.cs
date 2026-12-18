@@ -9,6 +9,8 @@ builder.Services.Configure<DatabaseSettings>(builder.Configuration.GetSection("D
 builder.Services.AddAutoMapper(typeof(Program));
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
